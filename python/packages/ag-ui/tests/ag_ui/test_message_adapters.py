@@ -1015,17 +1015,6 @@ def test_deduplicate_assistant_tool_calls():
     assert len(result) == 1
 
 
-def test_deduplicate_general_messages():
-    """Duplicate general user messages are deduplicated."""
-    from agent_framework_ag_ui._message_adapters import _deduplicate_messages
-
-    msg1 = Message(role="user", contents=[Content.from_text(text="Hello")])
-    msg2 = Message(role="user", contents=[Content.from_text(text="Hello")])
-
-    result = _deduplicate_messages([msg1, msg2])
-    assert len(result) == 1
-
-
 def test_deduplicate_replaces_empty_tool_result():
     """Empty tool result is replaced by later non-empty result."""
     from agent_framework_ag_ui._message_adapters import _deduplicate_messages
@@ -1036,6 +1025,39 @@ def test_deduplicate_replaces_empty_tool_result():
     result = _deduplicate_messages([msg1, msg2])
     assert len(result) == 1
     assert result[0].contents[0].result == "actual result"
+
+
+def test_deduplicate_messages_with_same_message_id():
+    """Messages with the same message_id are deduplicated."""
+    from agent_framework_ag_ui._message_adapters import _deduplicate_messages
+
+    msg1 = Message(role="user", message_id="m1", contents=[Content.from_text(text="Hello")])
+    msg2 = Message(role="user", message_id="m1", contents=[Content.from_text(text="Hello")])
+
+    result = _deduplicate_messages([msg1, msg2])
+    assert len(result) == 1
+
+
+def test_deduplicate_messages_with_different_message_ids():
+    """Same content with different message_id should not be deduplicated."""
+    from agent_framework_ag_ui._message_adapters import _deduplicate_messages
+
+    msg1 = Message(role="user", message_id="m1", contents=[Content.from_text(text="Hello")])
+    msg2 = Message(role="user", message_id="m2", contents=[Content.from_text(text="Hello")])
+
+    result = _deduplicate_messages([msg1, msg2])
+    assert len(result) == 2
+
+
+def test_deduplicate_messages_without_message_id():
+    """Duplicate messages without message_id should not be deduplicated."""
+    from agent_framework_ag_ui._message_adapters import _deduplicate_messages
+
+    msg1 = Message(role="user", contents=[Content.from_text(text="Hello")])
+    msg2 = Message(role="user", contents=[Content.from_text(text="Hello")])
+
+    result = _deduplicate_messages([msg1, msg2])
+    assert len(result) == 2
 
 
 # ── Multimodal & content conversion edge cases ──

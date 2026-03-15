@@ -241,15 +241,17 @@ def _deduplicate_messages(messages: list[Message]) -> list[Message]:
             seen_keys[key] = len(unique_messages)
             unique_messages.append(msg)
 
-        else:
-            content_str = str([str(c) for c in msg.contents]) if msg.contents else ""
-            key = (role_value, hash(content_str))
+        elif msg.message_id is not None:
+            key = (role_value, msg.message_id)
 
             if key in seen_keys:
-                logger.info(f"Skipping duplicate message at index {idx}: role={role_value}")
+                logger.info(f"Skipping duplicate message at index {idx}: message_id={msg.message_id}")
                 continue
 
             seen_keys[key] = len(unique_messages)
+            unique_messages.append(msg)
+
+        else:
             unique_messages.append(msg)
 
     return unique_messages
